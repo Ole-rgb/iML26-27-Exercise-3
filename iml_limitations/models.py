@@ -7,11 +7,11 @@ from sklearn.compose import ColumnTransformer, TransformedTargetRegressor, make_
 from sklearn.metrics import r2_score, root_mean_squared_error
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.neural_network import MLPRegressor
-from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-def _mlp(**kwargs) -> Pipeline:
+def _mlp(**kwargs) -> TransformedTargetRegressor:
     """An MLP with standardized inputs and target."""
     preprocessing = ColumnTransformer(
         [
@@ -26,7 +26,7 @@ def _mlp(**kwargs) -> Pipeline:
     )
 
 
-def get_models(seed: int = 0) -> tuple[dict[str, BaseEstimator], dict[str, list]]:
+def get_models(seed: int = 0) -> dict[str, tuple[BaseEstimator, dict]]:
     """Return the unfitted MLP and its search space, keyed by model name."""
     return {
         "mlp": (

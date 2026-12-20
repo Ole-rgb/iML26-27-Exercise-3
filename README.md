@@ -1,13 +1,13 @@
 # iML 26/27 – Exercise 3: Limitations of Feature Effect Methods
 
 Trains an MLP on two regression datasets ([diamonds](https://www.openml.org/d/46923), [Pakistan crop yields](https://www.openml.org/d/48267)) and compares feature effect methods:
-PFI, LOCO, PDP, ICE and ALE. I do not construct the cases on synthetic data, but used real datasets and looked at the results of the methods. 
+PFI, LOCO, PDP, ICE and ALE. I did not construct the cases on synthetic data, but used real datasets and looked at the results of the methods. 
 From these results, I explain where the methods disagree or mislead, and which violated assumption causes it.
 
 ## Approach
 
 1. **Model.** One MLP per dataset, tuned by random search with cross-validation on a 70 % training split.
-2. **Methods.** PFI, LOCO, PDP, ICE and ALE, all computed for the tuned model on the 30 % test split.
+2. **Methods.** PFI, LOCO, PDP, ICE and ALE, all computed for the tuned model on (a random subset of) the 30 % test split.
 
 ## Setup
 
@@ -26,7 +26,7 @@ The plots shown in the results below are included in `results/`. A rerun overwri
 
 ### Pakistan crops: high PFI does not mean the feature adds information
 
-**TL;DR:** PFI ranks `crop_group` as the most important feature, but LOCO shows it is almost useless. Each of the crops belongs to exactly one crop groups, so it doesn't add information once the model knows `crop`.
+**TL;DR:** PFI ranks `crop_group` as the most important feature, but LOCO shows it is almost useless. Each of the crops belongs to exactly one crop group, so it doesn't add information once the model knows `crop`.
 
 
 PFI shuffles `crop_group` independently of `crop` and creates rows that never occur in the data, e.g. "wheat, group = sugar". The model's predictions on these rows are far off, which inflates PFI. LOCO refits the model without the feature, and `crop` still carries the same information.
