@@ -6,7 +6,7 @@ from iml_limitations.data import Dataset
 from iml_limitations.plots._utils import make_grid, numeric_features, save
 
 
-def plot_ice(data: Dataset, model: BaseEstimator):
+def plot_ice(data: Dataset, model: BaseEstimator, seed=0):
     """Centered ICE curves (at most 1000 rows) for the numeric features of a fitted model."""
     features = numeric_features(data.X)
     fig, axes = make_grid(len(features))
@@ -18,7 +18,7 @@ def plot_ice(data: Dataset, model: BaseEstimator):
             kind="individual",
             centered=True,
             subsample=1000,
-            random_state=0,
+            random_state=seed,
             percentiles=(0.01, 0.99),
             grid_resolution=50,
             n_jobs=-1,
