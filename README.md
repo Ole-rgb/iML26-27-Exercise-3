@@ -1,7 +1,8 @@
 # iML 26/27 – Exercise 3: Limitations of Feature Effect Methods
 
 Trains an MLP on two regression datasets ([diamonds](https://www.openml.org/d/46923), [Pakistan crop yields](https://www.openml.org/d/48267)) and compares feature effect methods:
-PFI, LOCO, PDP, ICE and ALE. I do not construct the cases on synthetic data, but used real datasets and looked at the results of the methods. From these results, I explain where the methods disagree or mislead, and which violated assumption causes it.
+PFI, LOCO, PDP, ICE and ALE. I do not construct the cases on synthetic data, but used real datasets and looked at the results of the methods. 
+From these results, I explain where the methods disagree or mislead, and which violated assumption causes it.
 
 ## Approach
 
@@ -17,29 +18,26 @@ uv sync
 uv run python scripts/run_experiment.py
 ```
 
-The first run downloads both datasets from OpenML and caches them in `data/`. The script prints its progress per
-dataset (data, random search, fit quality, plots) and saves all plots to `results/<dataset>/`. The random search and
-LOCO refit the MLP many times, so a full run takes several minutes.
+The first run downloads both datasets from OpenML and caches them in `data/`. The script prints its progress per dataset (data, random search, fit quality, plots) and saves all plots to `results/<dataset>/`. The random search and LOCO refit the MLP many times, so a full run takes several minutes.
+
+The plots shown in the results below are included in `results/`. A rerun overwrites them. All random steps (data split, random search, model training, sampling) use a fixed seed, so a rerun should reproduce the same plots, up to small numerical differences between machines.
 
 ## Results
 
 ### Pakistan crops: high PFI does not mean the feature adds information
 
-**TL;DR:** PFI ranks `crop_group` as the most important feature, but LOCO shows it is almost useless.
-Each of the crops belongs to exactly one crop groups, so it doesn't add information once the model knows `crop`.
+**TL;DR:** PFI ranks `crop_group` as the most important feature, but LOCO shows it is almost useless. Each of the crops belongs to exactly one crop groups, so it doesn't add information once the model knows `crop`.
+
+
+PFI shuffles `crop_group` independently of `crop` and creates rows that never occur in the data, e.g. "wheat, group = sugar". The model's predictions on these rows are far off, which inflates PFI. LOCO refits the model without the feature, and `crop` still carries the same information.
+
+- PFI measures how much the model *relies* on a feature, not how much information the feature adds.
+- LOCO ≈ 0 does not mean a feature is irrelevant, only that other features already carry its information.
 
 <p>
   <img src="results/pak_crops/pfi.png" alt="PFI on Pakistan crops: crop_group ranks first" width="49%">
   <img src="results/pak_crops/loco.png" alt="LOCO on Pakistan crops: crop_group is about 0" width="49%">
 </p>
-
-
-PFI shuffles `crop_group` independently of `crop` and creates rows that never occur in the data, e.g.
-"wheat, group = sugar". The model's predictions on these rows are far off, which inflates PFI. LOCO
-refits the model without the feature, and `crop` still carries the same information.
-
-- PFI measures how much the model *relies* on a feature, not how much information the feature adds.
-- LOCO ≈ 0 does not mean a feature is irrelevant, only that other features already carry its information.
 
 ### Pakistan crops: the average effect describes almost no crop
 
@@ -53,6 +51,21 @@ For some rows the predicted yield rises with the harvested area, for others it f
 ![PDP on Pakistan crops: log_area_ha is bell-shaped](results/pak_crops/pdp.png)
 ![ICE on Pakistan crops: individual curves for log_area_ha spread in opposite directions](results/pak_crops/ice.png)
 ![PDP of log_area_ha per crop group: some groups rise, others fall](results/pak_crops/pdp_log_area_ha_by_crop_group.png)
+
+### Diamonds: longer diamonds look cheaper, even with ALE
+
+**TL;DR:** Both PDP and ALE say that the price falls with the length `x`, by about 4 000 dollars across its range. The width `y` gets a strong positive effect instead, although length and width are almost identical for most diamonds (see the pair plot).
+
+`x`, `y`, `z` and `carat` all measure the size of the stone and rise together in the data. The data therefore does not tell the model how to split the size effect between these features, and the model ended up with a negative effect for `x` and positive effects for `y`, `z` and `carat`. Both methods show this split:
+
+- PDP sets `x` to a value while keeping `y` and `carat` fixed, which creates stones that do not exist (e.g. long but narrow).
+- ALE only uses small changes of `x` around real rows and so avoids these extreme combinations. It still measures the change when only `x` moves and the other size features stay fixed, a direction the data barely covers.
+
+**Takeaway:** ALE guarantees that it does not extrapolate far from the data, not that an effect is assigned to the right feature. With strongly dependent features, the effect of a single feature is not identifiable from the data.
+
+![PDP on diamonds: x has a negative effect, y a positive one](results/diamonds/pdp.png)
+![ALE on diamonds: x still has a negative effect](results/diamonds/ale.png)
+![Pair plot of the diamonds features: x, y, z and carat rise together](results/diamonds/pairplot.png)
 
 ## Structure
 
