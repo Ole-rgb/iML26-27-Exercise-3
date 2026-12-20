@@ -80,12 +80,6 @@ def plot_ale(data: Dataset, model: BaseEstimator):
     save(fig, data.name, "ale.png")
 
 
-def plot_2d_ale(data: Dataset, model: BaseEstimator, feature: tuple[str]):
-    """2D ALE plot of a fitted model for a pair of features."""
-    ale(model=model, X=data.X, feature=[*feature], grid_size=30)
-    save(plt.gcf(), data.name, f"ale_{'_'.join(feature)}.png")
-
-
 def plot_loco(train: Dataset, test: Dataset, model: BaseEstimator, loss_fn=mean_squared_error, n_repeats=5, seed=0):
     """LOCO importance: refit the unfitted model on train without each feature, score on test.
 

@@ -1,7 +1,7 @@
 from iml_limitations.data import Dataset, load_diamonds, load_pak_crops, sample, split
 from iml_limitations.models import get_models, random_search
 from iml_limitations.plots.plot_data import plot_data
-from iml_limitations.plots.plot_global_methods import plot_2d_ale, plot_ale, plot_loco, plot_pdp, plot_pfi
+from iml_limitations.plots.plot_global_methods import plot_ale, plot_loco, plot_pdp, plot_pfi
 from iml_limitations.plots.plot_local_methods import plot_ice
 
 __all__ = [
@@ -14,7 +14,6 @@ __all__ = [
     "plot_data",
     "plot_pfi",
     "plot_ale",
-    "plot_2d_ale",
     "plot_loco",
     "plot_pdp",
     "plot_ice",
