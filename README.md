@@ -48,9 +48,15 @@ For some rows the predicted yield rises with the harvested area, for others it f
 - The PDP only shows a feature's effect if the model is additive in that feature. Here the per-group curves rise for
   some crop groups and fall for others, so the bell describes almost none of them.
 
-![PDP on Pakistan crops: log_area_ha is bell-shaped](results/pak_crops/pdp.png)
-![ICE on Pakistan crops: individual curves for log_area_ha spread in opposite directions](results/pak_crops/ice.png)
-![PDP of log_area_ha per crop group: some groups rise, others fall](results/pak_crops/pdp_log_area_ha_by_crop_group.png)
+<p>
+  <img src="results/pak_crops/pdp.png" alt="PDP on Pakistan crops: log_area_ha is bell-shaped" width="70%">
+</p>
+<p>
+  <img src="results/pak_crops/ice.png" alt="ICE on Pakistan crops: individual curves for log_area_ha spread in opposite directions" width="90%">
+</p>
+<p>
+  <img src="results/pak_crops/pdp_log_area_ha_by_crop_group.png" alt="PDP of log_area_ha per crop group: some groups rise, others fall" width="60%">
+</p>
 
 ### Diamonds: longer diamonds look cheaper, even with ALE
 
@@ -63,9 +69,13 @@ For some rows the predicted yield rises with the harvested area, for others it f
 
 **Takeaway:** ALE guarantees that it does not extrapolate far from the data, not that an effect is assigned to the right feature. With strongly dependent features, the effect of a single feature is not identifiable from the data.
 
-![PDP on diamonds: x has a negative effect, y a positive one](results/diamonds/pdp.png)
-![ALE on diamonds: x still has a negative effect](results/diamonds/ale.png)
-![Pair plot of the diamonds features: x, y, z and carat rise together](results/diamonds/pairplot.png)
+<p>
+  <img src="results/diamonds/pdp.png" alt="PDP on diamonds: x has a negative effect, y a positive one" width="49%">
+  <img src="results/diamonds/ale.png" alt="ALE on diamonds: x still has a negative effect" width="49%">
+</p>
+<p>
+  <img src="results/diamonds/pairplot.png" alt="Pair plot of the diamonds features: x, y, z and carat rise together" width="60%">
+</p>
 
 ## Structure
 
