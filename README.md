@@ -82,3 +82,8 @@ For some rows the predicted yield rises with the harvested area, for others it f
 - `iml_limitations/` – data loading, model, and plot functions
 - `scripts/run_experiment.py` – fits the model and creates all plots
 - `results/` – generated plots
+
+
+## AI usage statement
+
+I used Claude (Anthropic) as a coding assistant for this exercise. It helped with smaller, well-defined tasks: adding the progress prints to the experiment script, adjusting the figure sizes in this README, and reviewing the wording of the write-up. Claude choose the datasets, and I decided the model setup and the methods, and ran the experiments. For the analysis I proposed some hypothesis and asked Claude to be an adversarial "reviewer-2", that tries to debunk my analysis. I checked all AI-generated code and text before keeping it.
