@@ -1,16 +1,58 @@
 # iML 26/27 – Exercise 3: Limitations of Feature Effect Methods
 
-Trains an MLP on two regression datasets (diamonds, Pakistan crop yields) and compares feature effect methods:
-PFI, LOCO, PDP, ICE and ALE.
+Trains an MLP on two regression datasets ([diamonds](https://www.openml.org/d/46923), [Pakistan crop yields](https://www.openml.org/d/48267)) and compares feature effect methods:
+PFI, LOCO, PDP, ICE and ALE. I do not construct the cases on synthetic data, but used real datasets and looked at the results of the methods. From these results, I explain where the methods disagree or mislead, and which violated assumption causes it.
 
-## Run
+## Approach
+
+1. **Model.** One MLP per dataset, tuned by random search with cross-validation on a 70 % training split.
+2. **Methods.** PFI, LOCO, PDP, ICE and ALE, all computed for the tuned model on the 30 % test split.
+
+## Setup
+
+Install the package with [uv](https://docs.astral.sh/uv/) and run the experiment from the repository root:
 
 ```bash
 uv sync
 uv run python scripts/run_experiment.py
 ```
 
-The datasets are downloaded from OpenML on the first run. Plots are saved to `results/<dataset>/`.
+The first run downloads both datasets from OpenML and caches them in `data/`. The script prints its progress per
+dataset (data, random search, fit quality, plots) and saves all plots to `results/<dataset>/`. The random search and
+LOCO refit the MLP many times, so a full run takes several minutes.
+
+## Results
+
+### Pakistan crops: high PFI does not mean the feature adds information
+
+**TL;DR:** PFI ranks `crop_group` as the most important feature, but LOCO shows it is almost useless.
+Each of the crops belongs to exactly one crop groups, so it doesn't add information once the model knows `crop`.
+
+<p>
+  <img src="results/pak_crops/pfi.png" alt="PFI on Pakistan crops: crop_group ranks first" width="49%">
+  <img src="results/pak_crops/loco.png" alt="LOCO on Pakistan crops: crop_group is about 0" width="49%">
+</p>
+
+
+PFI shuffles `crop_group` independently of `crop` and creates rows that never occur in the data, e.g.
+"wheat, group = sugar". The model's predictions on these rows are far off, which inflates PFI. LOCO
+refits the model without the feature, and `crop` still carries the same information.
+
+- PFI measures how much the model *relies* on a feature, not how much information the feature adds.
+- LOCO ≈ 0 does not mean a feature is irrelevant, only that other features already carry its information.
+
+### Pakistan crops: the average effect describes almost no crop
+
+**TL;DR:** The PDP for `log_area_ha` is bell-shaped and stays between about −500 and +2 500 kg/ha. The ICE curves spread from about −18 000 to about +55 000 kg/ha and do not follow the same bell shape.
+
+For some rows the predicted yield rises with the harvested area, for others it falls, so the average is small and has a shape that only few rows actually follow. This happens when the feature interacts with other features. Averaging the ICE curves per crop group shows that here it interacts with `crop_group`: the yield of sugar, root/tuber, vegetable and fibre crops rises with the area, while it falls for pulse, cereal, tree nut, fruit and stimulant crops. Sugar alone reaches about +20 000 kg/ha, so its 41 rows lift the overall PDP considerably.
+
+- The PDP only shows a feature's effect if the model is additive in that feature. Here the per-group curves rise for
+  some crop groups and fall for others, so the bell describes almost none of them.
+
+![PDP on Pakistan crops: log_area_ha is bell-shaped](results/pak_crops/pdp.png)
+![ICE on Pakistan crops: individual curves for log_area_ha spread in opposite directions](results/pak_crops/ice.png)
+![PDP of log_area_ha per crop group: some groups rise, others fall](results/pak_crops/pdp_log_area_ha_by_crop_group.png)
 
 ## Structure
 
