@@ -24,6 +24,7 @@ def save(fig, name: str, filename: str) -> None:
 def numeric_features(X):
     return [c for c in X.columns if X[c].dtype.name != "category"]
 
+
 def categorical_features(X):
     return [c for c in X.columns if X[c].dtype.name == "category"]
 

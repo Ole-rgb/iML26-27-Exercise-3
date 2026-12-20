@@ -7,7 +7,6 @@ from PyALE._src.ALE_1D import plot_1D_continuous_eff
 from sklearn.base import BaseEstimator, clone
 from sklearn.inspection import PartialDependenceDisplay, permutation_importance
 from sklearn.metrics import mean_squared_error
-import logging
 
 from iml_limitations.data import Dataset
 from iml_limitations.plots._utils import categorical_features, make_grid, numeric_features, plottable_features, save
@@ -87,9 +86,7 @@ def plot_2d_ale(data: Dataset, model: BaseEstimator, feature: tuple[str]):
     save(plt.gcf(), data.name, f"ale_{'_'.join(feature)}.png")
 
 
-def plot_loco(
-    train: Dataset, test: Dataset, model: BaseEstimator, loss_fn=mean_squared_error, n_repeats=5, seed=0
-):
+def plot_loco(train: Dataset, test: Dataset, model: BaseEstimator, loss_fn=mean_squared_error, n_repeats=5, seed=0):
     """LOCO importance: refit the unfitted model on train without each feature, score on test.
 
     Repeated ``n_repeats`` times with a different model seed (weight init / early-stopping split);

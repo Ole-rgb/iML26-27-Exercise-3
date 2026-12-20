@@ -3,12 +3,13 @@
 import numpy as np
 from scipy.stats import loguniform
 from sklearn.base import BaseEstimator
-from sklearn.metrics import root_mean_squared_error, r2_score
-from sklearn.model_selection import RandomizedSearchCV
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor, make_column_selector
+from sklearn.metrics import r2_score, root_mean_squared_error
+from sklearn.model_selection import RandomizedSearchCV
 from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
 
 def _mlp(**kwargs) -> Pipeline:
     """An MLP with standardized inputs and target."""
@@ -69,9 +70,8 @@ def random_search(model, ds_train, ds_test, cv=3, n_iter=20, seed=0, **params):
     scores = {
         "train_rmse": root_mean_squared_error(ds_train.y, pred_train),
         "test_rmse": root_mean_squared_error(ds_test.y, pred_test),
-        "baseline_rmse": root_mean_squared_error(ds_test.y, baseline),  
+        "baseline_rmse": root_mean_squared_error(ds_test.y, baseline),
         "test_r2": r2_score(ds_test.y, pred_test),
-
     }
 
     return best, scores, search.best_params_
