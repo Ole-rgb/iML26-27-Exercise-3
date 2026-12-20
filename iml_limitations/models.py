@@ -34,6 +34,8 @@ def get_models(seed: int = 0) -> tuple[dict[str, BaseEstimator], dict[str, list]
                 max_iter=3000,
                 alpha=0.5,
                 early_stopping=True,
+                validation_fraction=0.2,
+                n_iter_no_change=30,
                 random_state=seed,
             ),
             {
@@ -52,6 +54,7 @@ def random_search(model, ds_train, ds_test, cv=3, n_iter=20, seed=0, **params):
         param_distributions=params,
         n_iter=n_iter,
         cv=cv,
+        scoring="neg_mean_squared_error",  # same loss as PFI and LOCO
         n_jobs=-1,
         random_state=seed,
     )
