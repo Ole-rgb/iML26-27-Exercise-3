@@ -17,6 +17,10 @@ def plot_data(data: Dataset, seed: int = 0) -> None:
     grid.figure.suptitle("Pairwise Feature Relationships", fontsize=16)
     save(grid.figure, data.name, "pairplot.png")
 
-    grid = sns.pairplot(df, x_vars=plottable_features(data.X), y_vars="target", plot_kws={"s": 5})
+    x_vars = plottable_features(data.X)
+    grid = sns.pairplot(df, x_vars=x_vars, y_vars="target", plot_kws={"s": 5})
+    for ax, feature in zip(grid.axes.flat, x_vars, strict=False):
+        if data.X[feature].dtype.name == "category":
+            ax.tick_params(axis="x", rotation=90)
     grid.figure.suptitle("Target vs. Features", fontsize=16)
     save(grid.figure, data.name, "target.png")
