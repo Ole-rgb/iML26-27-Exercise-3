@@ -16,6 +16,7 @@ from iml_limitations import (
     plot_ice,
     plot_loco,
     plot_pdp,
+    plot_pdp_by_group,
     plot_pfi,
     random_search,
     sample,
@@ -54,6 +55,9 @@ def main() -> None:
         print("      ALE done")
         plot_ice(explain, fitted)
         print("      ICE done")
+        if ds.name == "pak_crops":
+            plot_pdp_by_group(explain, fitted, "log_area_ha", "crop_group")
+            print("      PDP per crop group done")
         plot_loco(train, test, model)
         print("      LOCO done")
 
